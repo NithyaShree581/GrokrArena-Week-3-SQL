@@ -1,0 +1,38 @@
+(1) A report currently uses three nested subqueries to compute a multi-step aggregation -- how would you rewrite it using CTEs to make each step readable, and when (if ever) would a recursive CTE be the right tool instead of a plain one?
+
+
+To improve the readability and maintainability of a query that uses multiple nested subqueries, I would use CTEs (Common Table Expressions) with the WITH clause. A CTE allows us to divide a complex query into smaller, logical steps, where each step can be given a meaningful name and reused in the final query.
+
+For example, consider a sales report where we need to calculate total sales for each product category. Instead of writing three nested subqueries, I would create separate CTEs to calculate individual product sales, aggregate product sales and finally calculate category-wise sales.
+
+SQL Implementation:
+WITH product_sales AS (
+    SELECT
+        product_id,
+        SUM(quantity * price) AS total_sales
+    FROM sales
+    GROUP BY product_id
+),
+
+category_sales AS (
+    SELECT
+        p.category_id,
+        SUM(ps.total_sales) AS total_sales
+    FROM product_sales ps
+    JOIN products p
+        ON ps.product_id = p.product_id
+    GROUP BY p.category_id
+)
+
+SELECT
+    category_id,
+    total_sales
+FROM category_sales
+ORDER BY total_sales DESC;
+
+
+Here, the first CTE calculates total sales for each product, and the second CTE combines that information with the products table to calculate category-wise sales. The final SELECT retrieves the results in descending order of sales.
+
+A Recursive CTE would be useful when dealing with hierarchical or tree-structured data, such as employee-manager relationships, organizational structures or category hierarchies. Unlike a normal CTE, a recursive CTE repeatedly executes until there are no more records to retrieve. I would use a recursive CTE when the query needs to traverse multiple levels of a hierarchy rather than simply perform multiple aggregation steps.
+
+Conclusion: CTEs make complex queries easier to read, understand, debug and maintain. I would prefer regular CTEs for multi-step aggregations and recursive CTEs for hierarchical data traversal.

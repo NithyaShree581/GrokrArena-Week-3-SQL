@@ -1,0 +1,15 @@
+(5) A report that used to run in seconds now takes minutes -- how would you use EXPLAIN/EXPLAIN ANALYZE to find out why, and what specifically in the plan output would tell you whether the problem is a missing index versus a join-order issue?
+
+I would first run EXPLAIN to understand the query execution plan and then EXPLAIN ANALYZE to execute the query and compare the estimated execution cost and rows with the actual execution time and rows.
+EXPLAIN ANALYZE
+SELECT c.customer_name, SUM(o.order_amount)
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.customer_name;
+
+
+To identify a missing index: If the plan shows a Sequential Scan or Seq Scan on a large table, especially when the query filters or joins using a particular column, it may indicate a missing or unused index. A large number of rows being scanned when only a few are needed is another warning sign. I would check whether an appropriate index exists on the filter or join column.
+
+To identify a join-order issue: I would inspect the order of joins and the join algorithms used, such as Nested Loop, Hash Join, or Merge Join. If a large table is joined early and produces many intermediate rows, or the actual row counts differ significantly from the estimated row counts, the planner may be choosing an inefficient join strategy or order.
+
+I would compare estimated rows (rows) with actual rows (actual rows), check execution time for expensive plan nodes, and look for costly scans, joins, or sorts. Based on the findings, I would consider adding suitable indexes, updating table statistics using ANALYZE, or rewriting the query.

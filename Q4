@@ -1,0 +1,22 @@
+(4) A data pipeline ingests from multiple upstream systems, and a stakeholder asks "where did this specific row's value come from, and when did it last change" -- what metadata would you add to support answering that, and why can't the row's own business columns answer it?
+
+To track where a particular row's value originated and when it was last modified, I would add Data Lineage and Audit Metadata to the table. Data lineage helps track the origin and movement of data across different source systems, while audit metadata records when and how the data was modified.
+
+I would add metadata columns such as source_system to identify the system from which the data originated, source_record_id to identify the original record, ingestion_timestamp to record when the data entered the pipeline, last_updated_timestamp to track the latest modification, and batch_id to identify the ingestion batch.
+
+SQL Implementation:
+CREATE TABLE sales (
+    sale_id INT,
+    customer_id INT,
+    amount DECIMAL(12,2),
+    source_system VARCHAR(100),
+    source_record_id VARCHAR(100),
+    ingestion_timestamp TIMESTAMP,
+    last_updated_timestamp TIMESTAMP,
+    batch_id VARCHAR(100)
+);
+For example, if a sales record comes from a system called RetailApp, the source_system column identifies its origin, while source_record_id helps locate the original record. The timestamps help identify when the record entered the pipeline and when it was last modified.
+
+The business columns alone cannot provide this information because they only represent business data, such as customer IDs, sales amounts and order dates. They do not indicate which source system provided the data, when it was ingested or whether it was modified during processing.
+
+Conclusion: By maintaining data lineage and audit metadata, we can trace the origin of individual records, identify when changes occurred, simplify debugging and auditing, and improve transparency and reliability across the data pipeline.
